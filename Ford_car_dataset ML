@@ -1,0 +1,1622 @@
+{
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/pratikshatonde12-dotcom/ML-Programs/blob/main/Ford_car_dataset%20ML\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 1,
+      "metadata": {
+        "id": "ljMdweB_VFKV",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "outputId": "783d3de7-d3bf-433e-aaf5-fcae05aad8a0"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Collecting streamlit\n",
+            "  Downloading streamlit-1.60.0-py3-none-any.whl.metadata (10 kB)\n",
+            "Requirement already satisfied: altair!=5.4.0,!=5.4.1,<7,>=4.0 in /usr/local/lib/python3.12/dist-packages (from streamlit) (5.5.0)\n",
+            "Requirement already satisfied: blinker<2,>=1.5.0 in /usr/local/lib/python3.12/dist-packages (from streamlit) (1.9.0)\n",
+            "Requirement already satisfied: click<9,>=7.0 in /usr/local/lib/python3.12/dist-packages (from streamlit) (8.4.2)\n",
+            "Requirement already satisfied: gitpython!=3.1.19,<4,>=3.0.7 in /usr/local/lib/python3.12/dist-packages (from streamlit) (3.1.51)\n",
+            "Requirement already satisfied: numpy<3,>=1.23 in /usr/local/lib/python3.12/dist-packages (from streamlit) (2.0.2)\n",
+            "Requirement already satisfied: packaging>=20 in /usr/local/lib/python3.12/dist-packages (from streamlit) (26.2)\n",
+            "Requirement already satisfied: pandas<4,>=1.4.0 in /usr/local/lib/python3.12/dist-packages (from streamlit) (2.2.2)\n",
+            "Requirement already satisfied: pillow<13,>=7.1.0 in /usr/local/lib/python3.12/dist-packages (from streamlit) (11.3.0)\n",
+            "Collecting pydeck<1,>=0.8.0b4 (from streamlit)\n",
+            "  Downloading pydeck-0.9.3-py2.py3-none-any.whl.metadata (4.2 kB)\n",
+            "Requirement already satisfied: protobuf<8,>=3.20 in /usr/local/lib/python3.12/dist-packages (from streamlit) (5.29.6)\n",
+            "Requirement already satisfied: pyarrow<25,>=7.0 in /usr/local/lib/python3.12/dist-packages (from streamlit) (18.1.0)\n",
+            "Requirement already satisfied: requests<3,>=2.27 in /usr/local/lib/python3.12/dist-packages (from streamlit) (2.32.4)\n",
+            "Requirement already satisfied: tenacity<10,>=8.1.0 in /usr/local/lib/python3.12/dist-packages (from streamlit) (9.1.4)\n",
+            "Requirement already satisfied: toml<2,>=0.10.1 in /usr/local/lib/python3.12/dist-packages (from streamlit) (0.10.2)\n",
+            "Requirement already satisfied: typing-extensions<5,>=4.10.0 in /usr/local/lib/python3.12/dist-packages (from streamlit) (4.16.0)\n",
+            "Requirement already satisfied: starlette<2,>=0.40.0 in /usr/local/lib/python3.12/dist-packages (from streamlit) (1.3.1)\n",
+            "Requirement already satisfied: uvicorn<1,>=0.30.0 in /usr/local/lib/python3.12/dist-packages (from streamlit) (0.51.0)\n",
+            "Requirement already satisfied: httptools<1,>=0.6.3 in /usr/local/lib/python3.12/dist-packages (from streamlit) (0.8.0)\n",
+            "Requirement already satisfied: anyio<5,>=4.0.0 in /usr/local/lib/python3.12/dist-packages (from streamlit) (4.14.2)\n",
+            "Requirement already satisfied: python-multipart<1,>=0.0.10 in /usr/local/lib/python3.12/dist-packages (from streamlit) (0.0.32)\n",
+            "Requirement already satisfied: websockets<17,>=12.0.0 in /usr/local/lib/python3.12/dist-packages (from streamlit) (15.0.1)\n",
+            "Requirement already satisfied: itsdangerous<3,>=2.1.2 in /usr/local/lib/python3.12/dist-packages (from streamlit) (2.2.0)\n",
+            "Requirement already satisfied: watchdog<7,>=2.1.5 in /usr/local/lib/python3.12/dist-packages (from streamlit) (6.0.0)\n",
+            "Requirement already satisfied: jinja2 in /usr/local/lib/python3.12/dist-packages (from altair!=5.4.0,!=5.4.1,<7,>=4.0->streamlit) (3.1.6)\n",
+            "Requirement already satisfied: jsonschema>=3.0 in /usr/local/lib/python3.12/dist-packages (from altair!=5.4.0,!=5.4.1,<7,>=4.0->streamlit) (4.26.0)\n",
+            "Requirement already satisfied: narwhals>=1.14.2 in /usr/local/lib/python3.12/dist-packages (from altair!=5.4.0,!=5.4.1,<7,>=4.0->streamlit) (2.24.0)\n",
+            "Requirement already satisfied: idna>=2.8 in /usr/local/lib/python3.12/dist-packages (from anyio<5,>=4.0.0->streamlit) (3.18)\n",
+            "Requirement already satisfied: gitdb<5,>=4.0.1 in /usr/local/lib/python3.12/dist-packages (from gitpython!=3.1.19,<4,>=3.0.7->streamlit) (4.0.12)\n",
+            "Requirement already satisfied: python-dateutil>=2.8.2 in /usr/local/lib/python3.12/dist-packages (from pandas<4,>=1.4.0->streamlit) (2.9.0.post0)\n",
+            "Requirement already satisfied: pytz>=2020.1 in /usr/local/lib/python3.12/dist-packages (from pandas<4,>=1.4.0->streamlit) (2025.2)\n",
+            "Requirement already satisfied: tzdata>=2022.7 in /usr/local/lib/python3.12/dist-packages (from pandas<4,>=1.4.0->streamlit) (2026.3)\n",
+            "Requirement already satisfied: charset_normalizer<4,>=2 in /usr/local/lib/python3.12/dist-packages (from requests<3,>=2.27->streamlit) (3.4.9)\n",
+            "Requirement already satisfied: urllib3<3,>=1.21.1 in /usr/local/lib/python3.12/dist-packages (from requests<3,>=2.27->streamlit) (2.5.0)\n",
+            "Requirement already satisfied: certifi>=2017.4.17 in /usr/local/lib/python3.12/dist-packages (from requests<3,>=2.27->streamlit) (2026.6.17)\n",
+            "Requirement already satisfied: h11>=0.8 in /usr/local/lib/python3.12/dist-packages (from uvicorn<1,>=0.30.0->streamlit) (0.16.0)\n",
+            "Requirement already satisfied: smmap<6,>=3.0.1 in /usr/local/lib/python3.12/dist-packages (from gitdb<5,>=4.0.1->gitpython!=3.1.19,<4,>=3.0.7->streamlit) (5.0.3)\n",
+            "Requirement already satisfied: MarkupSafe>=2.0 in /usr/local/lib/python3.12/dist-packages (from jinja2->altair!=5.4.0,!=5.4.1,<7,>=4.0->streamlit) (3.0.3)\n",
+            "Requirement already satisfied: attrs>=22.2.0 in /usr/local/lib/python3.12/dist-packages (from jsonschema>=3.0->altair!=5.4.0,!=5.4.1,<7,>=4.0->streamlit) (26.1.0)\n",
+            "Requirement already satisfied: jsonschema-specifications>=2023.03.6 in /usr/local/lib/python3.12/dist-packages (from jsonschema>=3.0->altair!=5.4.0,!=5.4.1,<7,>=4.0->streamlit) (2025.9.1)\n",
+            "Requirement already satisfied: referencing>=0.28.4 in /usr/local/lib/python3.12/dist-packages (from jsonschema>=3.0->altair!=5.4.0,!=5.4.1,<7,>=4.0->streamlit) (0.37.0)\n",
+            "Requirement already satisfied: rpds-py>=0.25.0 in /usr/local/lib/python3.12/dist-packages (from jsonschema>=3.0->altair!=5.4.0,!=5.4.1,<7,>=4.0->streamlit) (2026.6.3)\n",
+            "Requirement already satisfied: six>=1.5 in /usr/local/lib/python3.12/dist-packages (from python-dateutil>=2.8.2->pandas<4,>=1.4.0->streamlit) (1.17.0)\n",
+            "Downloading streamlit-1.60.0-py3-none-any.whl (10.4 MB)\n",
+            "\u001b[2K   \u001b[90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\u001b[0m \u001b[32m10.4/10.4 MB\u001b[0m \u001b[31m25.8 MB/s\u001b[0m eta \u001b[36m0:00:00\u001b[0m\n",
+            "\u001b[?25hDownloading pydeck-0.9.3-py2.py3-none-any.whl (11.4 MB)\n",
+            "\u001b[2K   \u001b[90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\u001b[0m \u001b[32m11.4/11.4 MB\u001b[0m \u001b[31m29.3 MB/s\u001b[0m eta \u001b[36m0:00:00\u001b[0m\n",
+            "\u001b[?25hInstalling collected packages: pydeck, streamlit\n",
+            "Successfully installed pydeck-0.9.3 streamlit-1.60.0\n"
+          ]
+        }
+      ],
+      "source": [
+        "pip install streamlit\n"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 2,
+      "metadata": {
+        "id": "hUC_LEGpVMzD"
+      },
+      "outputs": [],
+      "source": [
+        "import pandas as pd\n",
+        "import streamlit as st"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 3,
+      "metadata": {
+        "id": "ZulPIfx5a9G9",
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 71
+        },
+        "outputId": "688d0186-0511-4f8d-8a05-a1206503a1a1"
+      },
+      "outputs": [
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<IPython.core.display.HTML object>"
+            ],
+            "text/html": [
+              "\n",
+              "     <input type=\"file\" id=\"files-9218ea34-91dd-4c6f-8497-d6f33492a961\" name=\"files[]\" multiple disabled\n",
+              "        style=\"border:none\" />\n",
+              "     <output id=\"result-9218ea34-91dd-4c6f-8497-d6f33492a961\">\n",
+              "      Upload widget is only available when the cell has been executed in the\n",
+              "      current browser session. Please rerun this cell to enable.\n",
+              "      </output>\n",
+              "      <script>// Copyright 2017 Google LLC\n",
+              "//\n",
+              "// Licensed under the Apache License, Version 2.0 (the \"License\");\n",
+              "// you may not use this file except in compliance with the License.\n",
+              "// You may obtain a copy of the License at\n",
+              "//\n",
+              "//      http://www.apache.org/licenses/LICENSE-2.0\n",
+              "//\n",
+              "// Unless required by applicable law or agreed to in writing, software\n",
+              "// distributed under the License is distributed on an \"AS IS\" BASIS,\n",
+              "// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n",
+              "// See the License for the specific language governing permissions and\n",
+              "// limitations under the License.\n",
+              "\n",
+              "/**\n",
+              " * @fileoverview Helpers for google.colab Python module.\n",
+              " */\n",
+              "(function(scope) {\n",
+              "function span(text, styleAttributes = {}) {\n",
+              "  const element = document.createElement('span');\n",
+              "  element.textContent = text;\n",
+              "  for (const key of Object.keys(styleAttributes)) {\n",
+              "    element.style[key] = styleAttributes[key];\n",
+              "  }\n",
+              "  return element;\n",
+              "}\n",
+              "\n",
+              "// Max number of bytes which will be uploaded at a time.\n",
+              "const MAX_PAYLOAD_SIZE = 100 * 1024;\n",
+              "\n",
+              "function _uploadFiles(inputId, outputId) {\n",
+              "  const steps = uploadFilesStep(inputId, outputId);\n",
+              "  const outputElement = document.getElementById(outputId);\n",
+              "  // Cache steps on the outputElement to make it available for the next call\n",
+              "  // to uploadFilesContinue from Python.\n",
+              "  outputElement.steps = steps;\n",
+              "\n",
+              "  return _uploadFilesContinue(outputId);\n",
+              "}\n",
+              "\n",
+              "// This is roughly an async generator (not supported in the browser yet),\n",
+              "// where there are multiple asynchronous steps and the Python side is going\n",
+              "// to poll for completion of each step.\n",
+              "// This uses a Promise to block the python side on completion of each step,\n",
+              "// then passes the result of the previous step as the input to the next step.\n",
+              "function _uploadFilesContinue(outputId) {\n",
+              "  const outputElement = document.getElementById(outputId);\n",
+              "  const steps = outputElement.steps;\n",
+              "\n",
+              "  const next = steps.next(outputElement.lastPromiseValue);\n",
+              "  return Promise.resolve(next.value.promise).then((value) => {\n",
+              "    // Cache the last promise value to make it available to the next\n",
+              "    // step of the generator.\n",
+              "    outputElement.lastPromiseValue = value;\n",
+              "    return next.value.response;\n",
+              "  });\n",
+              "}\n",
+              "\n",
+              "/**\n",
+              " * Generator function which is called between each async step of the upload\n",
+              " * process.\n",
+              " * @param {string} inputId Element ID of the input file picker element.\n",
+              " * @param {string} outputId Element ID of the output display.\n",
+              " * @return {!Iterable<!Object>} Iterable of next steps.\n",
+              " */\n",
+              "function* uploadFilesStep(inputId, outputId) {\n",
+              "  const inputElement = document.getElementById(inputId);\n",
+              "  inputElement.disabled = false;\n",
+              "\n",
+              "  const outputElement = document.getElementById(outputId);\n",
+              "  outputElement.innerHTML = '';\n",
+              "\n",
+              "  const pickedPromise = new Promise((resolve) => {\n",
+              "    inputElement.addEventListener('change', (e) => {\n",
+              "      resolve(e.target.files);\n",
+              "    });\n",
+              "  });\n",
+              "\n",
+              "  const cancel = document.createElement('button');\n",
+              "  inputElement.parentElement.appendChild(cancel);\n",
+              "  cancel.textContent = 'Cancel upload';\n",
+              "  const cancelPromise = new Promise((resolve) => {\n",
+              "    cancel.onclick = () => {\n",
+              "      resolve(null);\n",
+              "    };\n",
+              "  });\n",
+              "\n",
+              "  // Wait for the user to pick the files.\n",
+              "  const files = yield {\n",
+              "    promise: Promise.race([pickedPromise, cancelPromise]),\n",
+              "    response: {\n",
+              "      action: 'starting',\n",
+              "    }\n",
+              "  };\n",
+              "\n",
+              "  cancel.remove();\n",
+              "\n",
+              "  // Disable the input element since further picks are not allowed.\n",
+              "  inputElement.disabled = true;\n",
+              "\n",
+              "  if (!files) {\n",
+              "    return {\n",
+              "      response: {\n",
+              "        action: 'complete',\n",
+              "      }\n",
+              "    };\n",
+              "  }\n",
+              "\n",
+              "  for (const file of files) {\n",
+              "    const li = document.createElement('li');\n",
+              "    li.append(span(file.name, {fontWeight: 'bold'}));\n",
+              "    li.append(span(\n",
+              "        `(${file.type || 'n/a'}) - ${file.size} bytes, ` +\n",
+              "        `last modified: ${\n",
+              "            file.lastModifiedDate ? file.lastModifiedDate.toLocaleDateString() :\n",
+              "                                    'n/a'} - `));\n",
+              "    const percent = span('0% done');\n",
+              "    li.appendChild(percent);\n",
+              "\n",
+              "    outputElement.appendChild(li);\n",
+              "\n",
+              "    const fileDataPromise = new Promise((resolve) => {\n",
+              "      const reader = new FileReader();\n",
+              "      reader.onload = (e) => {\n",
+              "        resolve(e.target.result);\n",
+              "      };\n",
+              "      reader.readAsArrayBuffer(file);\n",
+              "    });\n",
+              "    // Wait for the data to be ready.\n",
+              "    let fileData = yield {\n",
+              "      promise: fileDataPromise,\n",
+              "      response: {\n",
+              "        action: 'continue',\n",
+              "      }\n",
+              "    };\n",
+              "\n",
+              "    // Use a chunked sending to avoid message size limits. See b/62115660.\n",
+              "    let position = 0;\n",
+              "    do {\n",
+              "      const length = Math.min(fileData.byteLength - position, MAX_PAYLOAD_SIZE);\n",
+              "      const chunk = new Uint8Array(fileData, position, length);\n",
+              "      position += length;\n",
+              "\n",
+              "      const base64 = btoa(String.fromCharCode.apply(null, chunk));\n",
+              "      yield {\n",
+              "        response: {\n",
+              "          action: 'append',\n",
+              "          file: file.name,\n",
+              "          data: base64,\n",
+              "        },\n",
+              "      };\n",
+              "\n",
+              "      let percentDone = fileData.byteLength === 0 ?\n",
+              "          100 :\n",
+              "          Math.round((position / fileData.byteLength) * 100);\n",
+              "      percent.textContent = `${percentDone}% done`;\n",
+              "\n",
+              "    } while (position < fileData.byteLength);\n",
+              "  }\n",
+              "\n",
+              "  // All done.\n",
+              "  yield {\n",
+              "    response: {\n",
+              "      action: 'complete',\n",
+              "    }\n",
+              "  };\n",
+              "}\n",
+              "\n",
+              "scope.google = scope.google || {};\n",
+              "scope.google.colab = scope.google.colab || {};\n",
+              "scope.google.colab._files = {\n",
+              "  _uploadFiles,\n",
+              "  _uploadFilesContinue,\n",
+              "};\n",
+              "})(self);\n",
+              "</script> "
+            ]
+          },
+          "metadata": {}
+        },
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Saving ford_car_dataset - ford_car_dataset.csv to ford_car_dataset - ford_car_dataset.csv\n"
+          ]
+        }
+      ],
+      "source": [
+        "from google.colab import files\n",
+        "uploaded = files.upload()\n"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 4,
+      "metadata": {
+        "id": "5DQ2O1K5bQhc"
+      },
+      "outputs": [],
+      "source": [
+        "filepath = '/content/ford_car_dataset - ford_car_dataset.csv'\n",
+        "df=pd.read_csv(filepath)"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 5,
+      "metadata": {
+        "id": "HhotqfNZbojA",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "outputId": "1ec2c38c-cbb6-4230-c17b-af809f63f605"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "['.config', 'ford_car_dataset - ford_car_dataset.csv', 'sample_data']\n"
+          ]
+        }
+      ],
+      "source": [
+        "import os\n",
+        "print (os.listdir())"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 6,
+      "metadata": {
+        "id": "t3PdV25HVs4x"
+      },
+      "outputs": [],
+      "source": [
+        "import pandas as pd\n",
+        "import joblib\n",
+        "from sklearn.model_selection import train_test_split\n",
+        "from sklearn.preprocessing import StandardScaler\n",
+        "from sklearn.linear_model import LinearRegression"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 7,
+      "metadata": {
+        "id": "EOXtmGF_dJae",
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 206
+        },
+        "outputId": "1c2f8506-5085-4272-a9dc-b2d213fa4799"
+      },
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "    model  year  price transmission  mileage fuelType  tax   mpg  engineSize\n",
+              "0  Fiesta  2017  12000    Automatic    15944   Petrol  150  57.7         1.0\n",
+              "1   Focus  2018  14000       Manual     9083   Petrol  150  57.7         1.0\n",
+              "2   Focus  2017  13000       Manual    12456   Petrol  150  57.7         1.0\n",
+              "3  Fiesta  2019  17500       Manual    10460   Petrol  145  40.3         1.5\n",
+              "4  Fiesta  2019  16500    Automatic     1482   Petrol  145  48.7         1.0"
+            ],
+            "text/html": [
+              "\n",
+              "  <div id=\"df-0f59e555-685c-4eec-80e3-5fd3e189c543\" class=\"colab-df-container\">\n",
+              "    <div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>model</th>\n",
+              "      <th>year</th>\n",
+              "      <th>price</th>\n",
+              "      <th>transmission</th>\n",
+              "      <th>mileage</th>\n",
+              "      <th>fuelType</th>\n",
+              "      <th>tax</th>\n",
+              "      <th>mpg</th>\n",
+              "      <th>engineSize</th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>0</th>\n",
+              "      <td>Fiesta</td>\n",
+              "      <td>2017</td>\n",
+              "      <td>12000</td>\n",
+              "      <td>Automatic</td>\n",
+              "      <td>15944</td>\n",
+              "      <td>Petrol</td>\n",
+              "      <td>150</td>\n",
+              "      <td>57.7</td>\n",
+              "      <td>1.0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>1</th>\n",
+              "      <td>Focus</td>\n",
+              "      <td>2018</td>\n",
+              "      <td>14000</td>\n",
+              "      <td>Manual</td>\n",
+              "      <td>9083</td>\n",
+              "      <td>Petrol</td>\n",
+              "      <td>150</td>\n",
+              "      <td>57.7</td>\n",
+              "      <td>1.0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>2</th>\n",
+              "      <td>Focus</td>\n",
+              "      <td>2017</td>\n",
+              "      <td>13000</td>\n",
+              "      <td>Manual</td>\n",
+              "      <td>12456</td>\n",
+              "      <td>Petrol</td>\n",
+              "      <td>150</td>\n",
+              "      <td>57.7</td>\n",
+              "      <td>1.0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>3</th>\n",
+              "      <td>Fiesta</td>\n",
+              "      <td>2019</td>\n",
+              "      <td>17500</td>\n",
+              "      <td>Manual</td>\n",
+              "      <td>10460</td>\n",
+              "      <td>Petrol</td>\n",
+              "      <td>145</td>\n",
+              "      <td>40.3</td>\n",
+              "      <td>1.5</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>4</th>\n",
+              "      <td>Fiesta</td>\n",
+              "      <td>2019</td>\n",
+              "      <td>16500</td>\n",
+              "      <td>Automatic</td>\n",
+              "      <td>1482</td>\n",
+              "      <td>Petrol</td>\n",
+              "      <td>145</td>\n",
+              "      <td>48.7</td>\n",
+              "      <td>1.0</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "</div>\n",
+              "    <div class=\"colab-df-buttons\">\n",
+              "\n",
+              "  <div class=\"colab-df-container\">\n",
+              "    <button class=\"colab-df-convert\" onclick=\"convertToInteractive('df-0f59e555-685c-4eec-80e3-5fd3e189c543')\"\n",
+              "            title=\"Convert this dataframe to an interactive table.\"\n",
+              "            style=\"display:none;\">\n",
+              "\n",
+              "  <svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24px\" viewBox=\"0 -960 960 960\">\n",
+              "    <path d=\"M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z\"/>\n",
+              "  </svg>\n",
+              "    </button>\n",
+              "\n",
+              "  <style>\n",
+              "    .colab-df-container {\n",
+              "      display:flex;\n",
+              "      gap: 12px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert {\n",
+              "      background-color: #E8F0FE;\n",
+              "      border: none;\n",
+              "      border-radius: 50%;\n",
+              "      cursor: pointer;\n",
+              "      display: none;\n",
+              "      fill: #1967D2;\n",
+              "      height: 32px;\n",
+              "      padding: 0 0 0 0;\n",
+              "      width: 32px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert:hover {\n",
+              "      background-color: #E2EBFA;\n",
+              "      box-shadow: 0px 1px 2px rgba(60, 64, 67, 0.3), 0px 1px 3px 1px rgba(60, 64, 67, 0.15);\n",
+              "      fill: #174EA6;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-buttons div {\n",
+              "      margin-bottom: 4px;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert {\n",
+              "      background-color: #3B4455;\n",
+              "      fill: #D2E3FC;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert:hover {\n",
+              "      background-color: #434B5C;\n",
+              "      box-shadow: 0px 1px 3px 1px rgba(0, 0, 0, 0.15);\n",
+              "      filter: drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.3));\n",
+              "      fill: #FFFFFF;\n",
+              "    }\n",
+              "  </style>\n",
+              "\n",
+              "    <script>\n",
+              "      const buttonEl =\n",
+              "        document.querySelector('#df-0f59e555-685c-4eec-80e3-5fd3e189c543 button.colab-df-convert');\n",
+              "      buttonEl.style.display =\n",
+              "        google.colab.kernel.accessAllowed ? 'block' : 'none';\n",
+              "\n",
+              "      async function convertToInteractive(key) {\n",
+              "        const element = document.querySelector('#df-0f59e555-685c-4eec-80e3-5fd3e189c543');\n",
+              "        const dataTable =\n",
+              "          await google.colab.kernel.invokeFunction('convertToInteractive',\n",
+              "                                                    [key], {});\n",
+              "        if (!dataTable) return;\n",
+              "\n",
+              "        const docLinkHtml = 'Like what you see? Visit the ' +\n",
+              "          '<a target=\"_blank\" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'\n",
+              "          + ' to learn more about interactive tables.';\n",
+              "        element.innerHTML = '';\n",
+              "        dataTable['output_type'] = 'display_data';\n",
+              "        await google.colab.output.renderOutput(dataTable, element);\n",
+              "        const docLink = document.createElement('div');\n",
+              "        docLink.innerHTML = docLinkHtml;\n",
+              "        element.appendChild(docLink);\n",
+              "      }\n",
+              "    </script>\n",
+              "  </div>\n",
+              "\n",
+              "\n",
+              "    </div>\n",
+              "  </div>\n"
+            ],
+            "application/vnd.google.colaboratory.intrinsic+json": {
+              "type": "dataframe",
+              "variable_name": "df",
+              "summary": "{\n  \"name\": \"df\",\n  \"rows\": 17966,\n  \"fields\": [\n    {\n      \"column\": \"model\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 23,\n        \"samples\": [\n          \"Galaxy\",\n          \"S-MAX\",\n          \"Fiesta\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"year\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 2,\n        \"min\": 1996,\n        \"max\": 2060,\n        \"num_unique_values\": 23,\n        \"samples\": [\n          2005,\n          2008,\n          2017\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"price\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 4741,\n        \"min\": 495,\n        \"max\": 54995,\n        \"num_unique_values\": 3511,\n        \"samples\": [\n          12460,\n          11590,\n          13710\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"transmission\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 3,\n        \"samples\": [\n          \"Automatic\",\n          \"Manual\",\n          \"Semi-Auto\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"mileage\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 19472,\n        \"min\": 1,\n        \"max\": 177644,\n        \"num_unique_values\": 13528,\n        \"samples\": [\n          9210,\n          3600,\n          20362\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"fuelType\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 5,\n        \"samples\": [\n          \"Diesel\",\n          \"Other\",\n          \"Hybrid\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"tax\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 62,\n        \"min\": 0,\n        \"max\": 580,\n        \"num_unique_values\": 36,\n        \"samples\": [\n          22,\n          205,\n          110\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"mpg\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 10.125695709164185,\n        \"min\": 20.8,\n        \"max\": 201.8,\n        \"num_unique_values\": 90,\n        \"samples\": [\n          47.1,\n          43.5,\n          37.2\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"engineSize\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 0.4323672724007094,\n        \"min\": 0.0,\n        \"max\": 5.0,\n        \"num_unique_values\": 16,\n        \"samples\": [\n          1.0,\n          1.5,\n          1.1\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    }\n  ]\n}"
+            }
+          },
+          "metadata": {},
+          "execution_count": 7
+        }
+      ],
+      "source": [
+        "df.head()"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 8,
+      "metadata": {
+        "id": "vtY4DSCgdhAz"
+      },
+      "outputs": [],
+      "source": [
+        "df_encoded = pd.get_dummies(\n",
+        "    df,\n",
+        "    columns=[\"model\", \"transmission\", \"fuelType\"],\n",
+        "    drop_first=True\n",
+        ")"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 9,
+      "metadata": {
+        "id": "RDoPnfp6dluL"
+      },
+      "outputs": [],
+      "source": [
+        "scaler = StandardScaler()\n",
+        "num_cols = [\"year\",\"mileage\",\"tax\",\"mpg\",\"engineSize\"]\n",
+        "df_encoded[num_cols] = scaler.fit_transform(df_encoded[num_cols])"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 10,
+      "metadata": {
+        "id": "ukLrm3e2dz7J"
+      },
+      "outputs": [],
+      "source": [
+        "X = df_encoded.drop(\"price\", axis=1)\n",
+        "y = df_encoded[\"price\"]"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 11,
+      "metadata": {
+        "id": "L9KFC_oBd5SF"
+      },
+      "outputs": [],
+      "source": [
+        "X_train, X_test, y_train, y_test = train_test_split(\n",
+        "    X, y,\n",
+        "    test_size=0.2,\n",
+        "    random_state=42\n",
+        ")"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 12,
+      "metadata": {
+        "id": "AorCmNSzefzL",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "outputId": "fcfae935-6003-4ffa-f69c-74fd12e9b805"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Model Trained Successfully\n"
+          ]
+        }
+      ],
+      "source": [
+        "model = LinearRegression()\n",
+        "model.fit(X_train, y_train)\n",
+        "print(\"Model Trained Successfully\")"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 13,
+      "metadata": {
+        "id": "ADOUG9rrehuL",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "outputId": "84583bdc-8cda-4d76-ec1d-c0cba8adf48b"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "All Files Saved\n"
+          ]
+        }
+      ],
+      "source": [
+        "joblib.dump(model, \"LR_model.pkl\")\n",
+        "joblib.dump(scaler, \"scaler.pkl\")\n",
+        "joblib.dump(X.columns.tolist(), \"columns.pkl\")\n",
+        "print(\"All Files Saved\")"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 14,
+      "metadata": {
+        "id": "U-qyV1WneojN",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "outputId": "287de55f-19aa-4d58-a9a5-794bff04454e"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "['.config', 'LR_model.pkl', 'ford_car_dataset - ford_car_dataset.csv', 'columns.pkl', 'scaler.pkl', 'sample_data']\n"
+          ]
+        }
+      ],
+      "source": [
+        "import os\n",
+        "print(os.listdir())"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 15,
+      "metadata": {
+        "id": "2MoT_yReeoN9",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "outputId": "c4fcb58a-2dd2-4b75-a64b-082bfbe5a0bc"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Writing app.py\n"
+          ]
+        }
+      ],
+      "source": [
+        "%%writefile app.py\n",
+        "import streamlit as st\n",
+        "import pandas as pd\n",
+        "import joblib\n",
+        "# Load model files\n",
+        "model = joblib.load(\"LR_model.pkl\")\n",
+        "scaler = joblib.load(\"scaler.pkl\")\n",
+        "encoded_columns = joblib.load(\"columns.pkl\")\n",
+        "# Page configuration\n",
+        "st.set_page_config(page_title=\"Ford Car Price Predictor\", layout=\"centered\")\n",
+        "# Title\n",
+        "st.title(\"Ford Car Price Predictor\")\n",
+        "st.write(\"Enter the car details below to predict its selling price.\")"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 16,
+      "metadata": {
+        "id": "G3pf5pPPgHln",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "outputId": "9a324d59-9b03-46b4-c608-535ef688962a"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            " app.py       'ford_car_dataset - ford_car_dataset.csv'   sample_data\n",
+            " columns.pkl   LR_model.pkl\t\t\t\t  scaler.pkl\n"
+          ]
+        }
+      ],
+      "source": [
+        "!ls"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 17,
+      "metadata": {
+        "id": "JDgMTihigJaZ",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "outputId": "cff30511-aff6-4e7b-c82e-eb5385108adb"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "/content/app.py\n"
+          ]
+        }
+      ],
+      "source": [
+        "!find /content -name \"app.py\""
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 18,
+      "metadata": {
+        "id": "aOndwV2OgN-l",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "outputId": "23d1b082-ab31-4302-a149-30ece9443f04"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Overwriting app.py\n"
+          ]
+        }
+      ],
+      "source": [
+        "%%writefile app.py"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 19,
+      "metadata": {
+        "id": "fCwFwf0XgTfo"
+      },
+      "outputs": [],
+      "source": [
+        "!pip install streamlit pyngrok pandas joblib -q"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 20,
+      "metadata": {
+        "id": "dzJ9SWqEgZis",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "outputId": "56778a67-ed16-49e1-fe1b-9b5bb31e9e44"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Auth Token Set Successfully\n"
+          ]
+        }
+      ],
+      "source": [
+        "from pyngrok import ngrok\n",
+        "ngrok.set_auth_token(\"3GezwGWGhipfz95MHZ0ENT7NDCF_5TQujZ7KYZeN7NPzasieM\")\n",
+        "print(\"Auth Token Set Successfully\")"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 21,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "IeUgkGNcgjmp",
+        "outputId": "ef801532-eee7-4aca-9e16-fffb05d8fab6"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "\n",
+            "Collecting usage statistics. To deactivate, set browser.gatherUsageStats to false.\n",
+            "\u001b[0m\n",
+            "2026-07-29 12:46:45.709 Uvicorn server started on :::8501\n",
+            "\u001b[0m\n",
+            "\u001b[34m\u001b[1m  You can now view your Streamlit app in your browser.\u001b[0m\n",
+            "\u001b[0m\n",
+            "\u001b[34m  Local URL: \u001b[0m\u001b[1mhttp://localhost:8501\u001b[0m\n",
+            "\u001b[34m  Network URL: \u001b[0m\u001b[1mhttp://172.28.0.12:8501\u001b[0m\n",
+            "\u001b[34m  External URL: \u001b[0m\u001b[1mhttp://34.19.34.243:8501\u001b[0m\n",
+            "\u001b[0m\n",
+            "\u001b[34m  Stopping...\u001b[0m\n",
+            "\u001b[34m  Stopping...\u001b[0m\n"
+          ]
+        }
+      ],
+      "source": [
+        "!streamlit run app.py"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 22,
+      "metadata": {
+        "id": "CB6N25zhlzUC",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "outputId": "0875f5c4-71ed-4526-c5e6-45e2c10879f7"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Requirement already satisfied: streamlit in /usr/local/lib/python3.12/dist-packages (1.60.0)\n",
+            "Requirement already satisfied: pyngrok in /usr/local/lib/python3.12/dist-packages (8.1.2)\n",
+            "Requirement already satisfied: pandas in /usr/local/lib/python3.12/dist-packages (2.2.2)\n",
+            "Requirement already satisfied: joblib in /usr/local/lib/python3.12/dist-packages (1.5.3)\n",
+            "Requirement already satisfied: altair!=5.4.0,!=5.4.1,<7,>=4.0 in /usr/local/lib/python3.12/dist-packages (from streamlit) (5.5.0)\n",
+            "Requirement already satisfied: blinker<2,>=1.5.0 in /usr/local/lib/python3.12/dist-packages (from streamlit) (1.9.0)\n",
+            "Requirement already satisfied: click<9,>=7.0 in /usr/local/lib/python3.12/dist-packages (from streamlit) (8.4.2)\n",
+            "Requirement already satisfied: gitpython!=3.1.19,<4,>=3.0.7 in /usr/local/lib/python3.12/dist-packages (from streamlit) (3.1.51)\n",
+            "Requirement already satisfied: numpy<3,>=1.23 in /usr/local/lib/python3.12/dist-packages (from streamlit) (2.0.2)\n",
+            "Requirement already satisfied: packaging>=20 in /usr/local/lib/python3.12/dist-packages (from streamlit) (26.2)\n",
+            "Requirement already satisfied: pillow<13,>=7.1.0 in /usr/local/lib/python3.12/dist-packages (from streamlit) (11.3.0)\n",
+            "Requirement already satisfied: pydeck<1,>=0.8.0b4 in /usr/local/lib/python3.12/dist-packages (from streamlit) (0.9.3)\n",
+            "Requirement already satisfied: protobuf<8,>=3.20 in /usr/local/lib/python3.12/dist-packages (from streamlit) (5.29.6)\n",
+            "Requirement already satisfied: pyarrow<25,>=7.0 in /usr/local/lib/python3.12/dist-packages (from streamlit) (18.1.0)\n",
+            "Requirement already satisfied: requests<3,>=2.27 in /usr/local/lib/python3.12/dist-packages (from streamlit) (2.32.4)\n",
+            "Requirement already satisfied: tenacity<10,>=8.1.0 in /usr/local/lib/python3.12/dist-packages (from streamlit) (9.1.4)\n",
+            "Requirement already satisfied: toml<2,>=0.10.1 in /usr/local/lib/python3.12/dist-packages (from streamlit) (0.10.2)\n",
+            "Requirement already satisfied: typing-extensions<5,>=4.10.0 in /usr/local/lib/python3.12/dist-packages (from streamlit) (4.16.0)\n",
+            "Requirement already satisfied: starlette<2,>=0.40.0 in /usr/local/lib/python3.12/dist-packages (from streamlit) (1.3.1)\n",
+            "Requirement already satisfied: uvicorn<1,>=0.30.0 in /usr/local/lib/python3.12/dist-packages (from streamlit) (0.51.0)\n",
+            "Requirement already satisfied: httptools<1,>=0.6.3 in /usr/local/lib/python3.12/dist-packages (from streamlit) (0.8.0)\n",
+            "Requirement already satisfied: anyio<5,>=4.0.0 in /usr/local/lib/python3.12/dist-packages (from streamlit) (4.14.2)\n",
+            "Requirement already satisfied: python-multipart<1,>=0.0.10 in /usr/local/lib/python3.12/dist-packages (from streamlit) (0.0.32)\n",
+            "Requirement already satisfied: websockets<17,>=12.0.0 in /usr/local/lib/python3.12/dist-packages (from streamlit) (15.0.1)\n",
+            "Requirement already satisfied: itsdangerous<3,>=2.1.2 in /usr/local/lib/python3.12/dist-packages (from streamlit) (2.2.0)\n",
+            "Requirement already satisfied: watchdog<7,>=2.1.5 in /usr/local/lib/python3.12/dist-packages (from streamlit) (6.0.0)\n",
+            "Requirement already satisfied: PyYAML>=5.1 in /usr/local/lib/python3.12/dist-packages (from pyngrok) (6.0.3)\n",
+            "Requirement already satisfied: python-dateutil>=2.8.2 in /usr/local/lib/python3.12/dist-packages (from pandas) (2.9.0.post0)\n",
+            "Requirement already satisfied: pytz>=2020.1 in /usr/local/lib/python3.12/dist-packages (from pandas) (2025.2)\n",
+            "Requirement already satisfied: tzdata>=2022.7 in /usr/local/lib/python3.12/dist-packages (from pandas) (2026.3)\n",
+            "Requirement already satisfied: jinja2 in /usr/local/lib/python3.12/dist-packages (from altair!=5.4.0,!=5.4.1,<7,>=4.0->streamlit) (3.1.6)\n",
+            "Requirement already satisfied: jsonschema>=3.0 in /usr/local/lib/python3.12/dist-packages (from altair!=5.4.0,!=5.4.1,<7,>=4.0->streamlit) (4.26.0)\n",
+            "Requirement already satisfied: narwhals>=1.14.2 in /usr/local/lib/python3.12/dist-packages (from altair!=5.4.0,!=5.4.1,<7,>=4.0->streamlit) (2.24.0)\n",
+            "Requirement already satisfied: idna>=2.8 in /usr/local/lib/python3.12/dist-packages (from anyio<5,>=4.0.0->streamlit) (3.18)\n",
+            "Requirement already satisfied: gitdb<5,>=4.0.1 in /usr/local/lib/python3.12/dist-packages (from gitpython!=3.1.19,<4,>=3.0.7->streamlit) (4.0.12)\n",
+            "Requirement already satisfied: six>=1.5 in /usr/local/lib/python3.12/dist-packages (from python-dateutil>=2.8.2->pandas) (1.17.0)\n",
+            "Requirement already satisfied: charset_normalizer<4,>=2 in /usr/local/lib/python3.12/dist-packages (from requests<3,>=2.27->streamlit) (3.4.9)\n",
+            "Requirement already satisfied: urllib3<3,>=1.21.1 in /usr/local/lib/python3.12/dist-packages (from requests<3,>=2.27->streamlit) (2.5.0)\n",
+            "Requirement already satisfied: certifi>=2017.4.17 in /usr/local/lib/python3.12/dist-packages (from requests<3,>=2.27->streamlit) (2026.6.17)\n",
+            "Requirement already satisfied: h11>=0.8 in /usr/local/lib/python3.12/dist-packages (from uvicorn<1,>=0.30.0->streamlit) (0.16.0)\n",
+            "Requirement already satisfied: smmap<6,>=3.0.1 in /usr/local/lib/python3.12/dist-packages (from gitdb<5,>=4.0.1->gitpython!=3.1.19,<4,>=3.0.7->streamlit) (5.0.3)\n",
+            "Requirement already satisfied: MarkupSafe>=2.0 in /usr/local/lib/python3.12/dist-packages (from jinja2->altair!=5.4.0,!=5.4.1,<7,>=4.0->streamlit) (3.0.3)\n",
+            "Requirement already satisfied: attrs>=22.2.0 in /usr/local/lib/python3.12/dist-packages (from jsonschema>=3.0->altair!=5.4.0,!=5.4.1,<7,>=4.0->streamlit) (26.1.0)\n",
+            "Requirement already satisfied: jsonschema-specifications>=2023.03.6 in /usr/local/lib/python3.12/dist-packages (from jsonschema>=3.0->altair!=5.4.0,!=5.4.1,<7,>=4.0->streamlit) (2025.9.1)\n",
+            "Requirement already satisfied: referencing>=0.28.4 in /usr/local/lib/python3.12/dist-packages (from jsonschema>=3.0->altair!=5.4.0,!=5.4.1,<7,>=4.0->streamlit) (0.37.0)\n",
+            "Requirement already satisfied: rpds-py>=0.25.0 in /usr/local/lib/python3.12/dist-packages (from jsonschema>=3.0->altair!=5.4.0,!=5.4.1,<7,>=4.0->streamlit) (2026.6.3)\n"
+          ]
+        }
+      ],
+      "source": [
+        "!pip install streamlit pyngrok pandas joblib"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 23,
+      "metadata": {
+        "id": "r6Mss84MgxUm",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "outputId": "8df8c6f3-28e2-4578-93d2-c4089aabca86"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "/bin/bash: line 1: head -50 app.py: command not found\n"
+          ]
+        }
+      ],
+      "source": [
+        "!head -50 app.py"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 24,
+      "metadata": {
+        "id": "zeVcgBlTuRtE",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "outputId": "a00845a9-f45f-44c0-9a62-2aa632b41af7"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "/bin/bash: line 1: ls -lh app.py: command not found\n"
+          ]
+        }
+      ],
+      "source": [
+        "!ls -lh app.py"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 25,
+      "metadata": {
+        "id": "SWhjzojbua1Q"
+      },
+      "outputs": [],
+      "source": [
+        "!streamlit run app.py &>/content/logs.txt"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 26,
+      "metadata": {
+        "id": "Hx1Z3Vz1ugNj",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "outputId": "3ba56b20-e8ab-4e39-b1bf-b82edae30ada"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "/bin/bash: line 1: ps aux : command not found\n",
+            "/bin/bash: line 1:  grep streamlit: command not found\n"
+          ]
+        }
+      ],
+      "source": [
+        "!ps aux | grep streamlit"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 27,
+      "metadata": {
+        "id": "_EWv0koovfSU",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "outputId": "74c1f2f2-0f07-48f1-eebe-63fbab6e6800"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Model files created successfully\n"
+          ]
+        }
+      ],
+      "source": [
+        "import pandas as pd\n",
+        "from sklearn.model_selection import train_test_split\n",
+        "from sklearn.linear_model import LinearRegression\n",
+        "from sklearn.preprocessing import StandardScaler\n",
+        "import joblib\n",
+        "# One hot encoding\n",
+        "df = pd.get_dummies(df)\n",
+        "# Separate input and output\n",
+        "X = df.drop(\"price\", axis=1)\n",
+        "y = df[\"price\"]\n",
+        "# Save encoded columns\n",
+        "encoded_columns = X.columns\n",
+        "# Split data\n",
+        "X_train, X_test, y_train, y_test = train_test_split(\n",
+        "    X, y, test_size=0.2, random_state=42\n",
+        ")\n",
+        "# Scaling\n",
+        "scaler = StandardScaler()\n",
+        "X_train_scaled = scaler.fit_transform(X_train)\n",
+        "# Train model\n",
+        "model = LinearRegression()\n",
+        "model.fit(X_train_scaled, y_train)\n",
+        "# Save files\n",
+        "joblib.dump(model, \"LR_model.pkl\")\n",
+        "joblib.dump(scaler, \"scaler.pkl\")\n",
+        "joblib.dump(encoded_columns, \"columns.pkl\")\n",
+        "print(\"Model files created successfully\")"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {
+        "id": "y1F8zQdGwSLK"
+      },
+      "outputs": [],
+      "source": [
+        "!streamlit run app.py &>/content/logs.txt"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 29,
+      "metadata": {
+        "id": "vu4T6fBuwcuG",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "outputId": "aecd77ce-0918-4077-f999-7f983cc53766"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Overwriting app.py\n"
+          ]
+        }
+      ],
+      "source": [
+        "%%writefile app.py\n",
+        "import streamlit as st\n",
+        "import pandas as pd\n",
+        "import joblib\n",
+        "import numpy as np\n",
+        "\n",
+        "model = joblib.load(\"LR_model.pkl\")\n",
+        "scaler = joblib.load(\"scaler.pkl\")\n",
+        "model_columns = joblib.load(\"columns.pkl\")\n",
+        "st.title(\" Car Price Prediction App\")\n",
+        "model_name = st.selectbox(\"Model\", ['Fiesta', 'Focus', 'EcoSport', 'Kuga', 'Puma'])\n",
+        "year = st.number_input(\"Year\", 2000, 2025, 2020)\n",
+        "mileage = st.number_input(\"Mileage\", 0, 200000, 50000)\n",
+        "tax = st.number_input(\"Tax\", 0, 500, 150)\n",
+        "mpg = st.number_input(\"MPG\", 10.0, 100.0, 50.0)\n",
+        "engineSize = st.number_input(\"Engine Size\", 1.0, 5.0, 1.5)\n",
+        "transmission = st.selectbox(\"Transmission\", [\"Manual\", \"Automatic\", \"Semi-Auto\"])\n",
+        "fuelType = st.selectbox(\"Fuel Type\", [\"Petrol\", \"Diesel\", \"Electric\", \"Hybrid\", \"Other\"])\n",
+        "\n",
+        "if st.button(\"Predict Price\"):\n",
+        "    # 1. DataFrame banav\n",
+        "    input_data = pd.DataFrame([{\n",
+        "        'model': model_name, 'year': year, 'mileage': mileage, 'tax': tax,\n",
+        "        'mpg': mpg, 'engineSize': engineSize, 'transmission': transmission, 'fuelType': fuelType\n",
+        "    }])\n",
+        "\n",
+        "    # 2. One-Hot Encoding kar - training sarkhach\n",
+        "    input_encoded = pd.get_dummies(input_data, columns=['model', 'transmission', 'fuelType'])\n",
+        "\n",
+        "    # 3. Training che sagle columns add kar. Nasel tar 0 thev\n",
+        "    input_encoded = input_encoded.reindex(columns=model_columns, fill_value=0)\n",
+        "\n",
+        "    # 4. Scale kar aani predict kar\n",
+        "    input_scaled = scaler.transform(input_encoded)\n",
+        "    prediction = model.predict(input_scaled)\n",
+        "\n",
+        "    st.success(f\"Predicted Price: £ {prediction[0]:.2f}\")"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 35,
+      "metadata": {
+        "id": "Z80HQHtBwxUW",
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 480
+        },
+        "outputId": "4eab4f57-6899-4832-e543-b430df88521d"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stderr",
+          "text": [
+            "ERROR:pyngrok.process.ngrok:t=2026-07-29T12:52:02+0000 lvl=eror msg=\"failed to reconnect session\" obj=tunnels.session err=\"authentication failed: The authtoken you specified is properly formed, but it is invalid.\\nYour authtoken: 3GezwGWGhipfz95MHZ0ENT7NDCF_5TQujZ7KYZeN7NPzasieM\\nThis usually happens when:\\n    - You reset your authtoken\\n    - Your authtoken was for a team account that you were removed from\\n    - You are using ngrok link and this credential was explicitly revoked\\nGo to your ngrok dashboard and double check that your authtoken is correct:\\nhttps://dashboard.ngrok.com/get-started/your-authtoken\\r\\n\\r\\nERR_NGROK_107\\r\\n\"\n",
+            "ERROR:pyngrok.process.ngrok:t=2026-07-29T12:52:02+0000 lvl=eror msg=\"session closing\" obj=tunnels.session err=\"authentication failed: The authtoken you specified is properly formed, but it is invalid.\\nYour authtoken: 3GezwGWGhipfz95MHZ0ENT7NDCF_5TQujZ7KYZeN7NPzasieM\\nThis usually happens when:\\n    - You reset your authtoken\\n    - Your authtoken was for a team account that you were removed from\\n    - You are using ngrok link and this credential was explicitly revoked\\nGo to your ngrok dashboard and double check that your authtoken is correct:\\nhttps://dashboard.ngrok.com/get-started/your-authtoken\\r\\n\\r\\nERR_NGROK_107\\r\\n\"\n"
+          ]
+        },
+        {
+          "output_type": "error",
+          "ename": "PyngrokNgrokError",
+          "evalue": "The ngrok process errored on start: authentication failed: The authtoken you specified is properly formed, but it is invalid.\\nYour authtoken: 3GezwGWGhipfz95MHZ0ENT7NDCF_5TQujZ7KYZeN7NPzasieM\\nThis usually happens when:\\n    - You reset your authtoken\\n    - Your authtoken was for a team account that you were removed from\\n    - You are using ngrok link and this credential was explicitly revoked\\nGo to your ngrok dashboard and double check that your authtoken is correct:\\nhttps://dashboard.ngrok.com/get-started/your-authtoken\\r\\n\\r\\nERR_NGROK_107\\r\\n.",
+          "traceback": [
+            "\u001b[0;31m---------------------------------------------------------------------------\u001b[0m",
+            "\u001b[0;31mPyngrokNgrokError\u001b[0m                         Traceback (most recent call last)",
+            "\u001b[0;32m/tmp/ipykernel_1520/2474084187.py\u001b[0m in \u001b[0;36m<cell line: 0>\u001b[0;34m()\u001b[0m\n\u001b[1;32m      6\u001b[0m \u001b[0mngrok\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mkill\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m      7\u001b[0m \u001b[0mngrok\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mset_auth_token\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0;34m\"3GezwGWGhipfz95MHZ0ENT7NDCF_5TQujZ7KYZeN7NPzasieM\"\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0;32m----> 8\u001b[0;31m \u001b[0mpublic_url\u001b[0m \u001b[0;34m=\u001b[0m \u001b[0mngrok\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mconnect\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0maddr\u001b[0m\u001b[0;34m=\u001b[0m\u001b[0;34m'8501'\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0m\u001b[1;32m      9\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m     10\u001b[0m \u001b[0mprint\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0;34m\"\\n  App Link:\"\u001b[0m\u001b[0;34m,\u001b[0m \u001b[0mpublic_url\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n",
+            "\u001b[0;32m/usr/local/lib/python3.12/dist-packages/pyngrok/ngrok.py\u001b[0m in \u001b[0;36mconnect\u001b[0;34m(addr, proto, name, pyngrok_config, **options)\u001b[0m\n\u001b[1;32m    387\u001b[0m     \u001b[0mlogger\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0minfo\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0;34mf\"Opening tunnel named: {name}\"\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m    388\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0;32m--> 389\u001b[0;31m     \u001b[0mapi_url\u001b[0m \u001b[0;34m=\u001b[0m \u001b[0mget_ngrok_process\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0mpyngrok_config\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mapi_url\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0m\u001b[1;32m    390\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m    391\u001b[0m     \u001b[0mlogger\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mdebug\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0;34mf\"Creating tunnel with options: {options}\"\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n",
+            "\u001b[0;32m/usr/local/lib/python3.12/dist-packages/pyngrok/ngrok.py\u001b[0m in \u001b[0;36mget_ngrok_process\u001b[0;34m(pyngrok_config)\u001b[0m\n\u001b[1;32m    215\u001b[0m     \u001b[0minstall_ngrok\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0mpyngrok_config\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m    216\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0;32m--> 217\u001b[0;31m     \u001b[0;32mreturn\u001b[0m \u001b[0mprocess\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mget_process\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0mpyngrok_config\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0m\u001b[1;32m    218\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m    219\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n",
+            "\u001b[0;32m/usr/local/lib/python3.12/dist-packages/pyngrok/process.py\u001b[0m in \u001b[0;36mget_process\u001b[0;34m(pyngrok_config)\u001b[0m\n\u001b[1;32m    271\u001b[0m         \u001b[0;32mreturn\u001b[0m \u001b[0m_current_processes\u001b[0m\u001b[0;34m[\u001b[0m\u001b[0mpyngrok_config\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mngrok_path\u001b[0m\u001b[0;34m]\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m    272\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0;32m--> 273\u001b[0;31m     \u001b[0;32mreturn\u001b[0m \u001b[0m_start_process\u001b[0m\u001b[0;34m(\u001b[0m\u001b[0mpyngrok_config\u001b[0m\u001b[0;34m)\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0m\u001b[1;32m    274\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m    275\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n",
+            "\u001b[0;32m/usr/local/lib/python3.12/dist-packages/pyngrok/process.py\u001b[0m in \u001b[0;36m_start_process\u001b[0;34m(pyngrok_config)\u001b[0m\n\u001b[1;32m    447\u001b[0m \u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m    448\u001b[0m         \u001b[0;32mif\u001b[0m \u001b[0mngrok_process\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mstartup_error\u001b[0m \u001b[0;32mis\u001b[0m \u001b[0;32mnot\u001b[0m \u001b[0;32mNone\u001b[0m\u001b[0;34m:\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[0;32m--> 449\u001b[0;31m             raise PyngrokNgrokError(f\"The ngrok process errored on start: {ngrok_process.startup_error}.\",\n\u001b[0m\u001b[1;32m    450\u001b[0m                                     \u001b[0mngrok_process\u001b[0m\u001b[0;34m.\u001b[0m\u001b[0mlogs\u001b[0m\u001b[0;34m,\u001b[0m\u001b[0;34m\u001b[0m\u001b[0;34m\u001b[0m\u001b[0m\n\u001b[1;32m    451\u001b[0m                                     ngrok_process.startup_error)\n",
+            "\u001b[0;31mPyngrokNgrokError\u001b[0m: The ngrok process errored on start: authentication failed: The authtoken you specified is properly formed, but it is invalid.\\nYour authtoken: 3GezwGWGhipfz95MHZ0ENT7NDCF_5TQujZ7KYZeN7NPzasieM\\nThis usually happens when:\\n    - You reset your authtoken\\n    - Your authtoken was for a team account that you were removed from\\n    - You are using ngrok link and this credential was explicitly revoked\\nGo to your ngrok dashboard and double check that your authtoken is correct:\\nhttps://dashboard.ngrok.com/get-started/your-authtoken\\r\\n\\r\\nERR_NGROK_107\\r\\n."
+          ]
+        }
+      ],
+      "source": [
+        "!pip install streamlit pyngrok -q\n",
+        "!streamlit run app.py &>/dev/null&\n",
+        "import time; time.sleep(20)\n",
+        "\n",
+        "from pyngrok import ngrok\n",
+        "ngrok.kill()\n",
+        "ngrok.set_auth_token(\"3GezwGWGhipfz95MHZ0ENT7NDCF_5TQujZ7KYZeN7NPzasieM\")\n",
+        "public_url = ngrok.connect(addr='8501')\n",
+        "\n",
+        "print(\"\\n  App Link:\", public_url)"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 33,
+      "metadata": {
+        "id": "Mg9eLT_INKRg",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "outputId": "6202e2b4-f5d8-4290-ed91-f756ff20235e"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "--- Model Evaluation ---\n",
+            "R² Score: 0.8954\n",
+            "\n",
+            "--- Sample Predictions Preview ---\n",
+            " Actual Price ($)  Predicted Price ($)  Residual ($)\n",
+            "            16980             19186.07      -2206.07\n",
+            "            22232             21885.57        346.43\n",
+            "            12010             13405.93      -1395.93\n",
+            "            16209             16237.84        -28.84\n",
+            "            13947             13580.68        366.32\n",
+            "            19496             17202.11       2293.89\n",
+            "            11639             14102.62      -2463.62\n",
+            "            22056             21506.31        549.69\n",
+            "            20639             21313.09       -674.09\n",
+            "             7721              9070.16      -1349.16\n"
+          ]
+        }
+      ],
+      "source": [
+        "import numpy as np\n",
+        "import pandas as pd\n",
+        "from sklearn.model_selection import train_test_split\n",
+        "from sklearn.preprocessing import StandardScaler, OneHotEncoder\n",
+        "from sklearn.compose import ColumnTransformer\n",
+        "from sklearn.linear_model import LinearRegression\n",
+        "from sklearn.metrics import r2_score\n",
+        "np.random.seed(42)\n",
+        "n_samples = 200\n",
+        "models = np.random.choice(['Fiesta', 'Focus', 'Kuga', 'Mondeo', 'Ka'], size=n_samples)\n",
+        "years = np.random.randint(2012, 2021, size=n_samples)\n",
+        "transmissions = np.random.choice(['Manual', 'Automatic', 'Semi-Auto'], size=n_samples)\n",
+        "mileages = np.random.randint(1000, 100000, size=n_samples)\n",
+        "fuel_types = np.random.choice(['Petrol', 'Diesel', 'Hybrid'], size=n_samples)\n",
+        "taxes = np.random.choice([20, 125, 145, 150, 160], size=n_samples)\n",
+        "mpgs = np.round(np.random.uniform(30.0, 75.0, size=n_samples), 1)\n",
+        "engine_sizes = np.random.choice([1.0, 1.2, 1.5, 1.6, 2.0], size=n_samples)\n",
+        "prices = (\n",
+        "    (years - 2010) * 1600\n",
+        "    - (mileages * 0.07)\n",
+        "    + (engine_sizes * 3200)\n",
+        "    - (taxes * 4)\n",
+        "    + np.random.normal(6000, 1200, size=n_samples)\n",
+        ")\n",
+        "prices = np.clip(prices, 1500, 45000).astype(int)\n",
+        "df = pd.DataFrame({\n",
+        "    'model': models, 'year': years, 'transmission': transmissions,\n",
+        "    'mileage': mileages, 'fuelType': fuel_types, 'tax': taxes,\n",
+        "    'mpg': mpgs, 'engineSize': engine_sizes, 'price': prices\n",
+        "})\n",
+        "X = df.drop(columns=['price'])\n",
+        "y = df['price']\n",
+        "categorical_cols = ['model', 'transmission', 'fuelType']\n",
+        "numerical_cols = ['year', 'mileage', 'tax', 'mpg', 'engineSize']\n",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\n",
+        "preprocessor = ColumnTransformer(\n",
+        "    transformers=[\n",
+        "        ('num', StandardScaler(), numerical_cols),\n",
+        "        ('cat', OneHotEncoder(drop='first', sparse_output=False), categorical_cols)\n",
+        "    ])\n",
+        "X_train_processed = preprocessor.fit_transform(X_train)\n",
+        "X_test_processed = preprocessor.transform(X_test)\n",
+        "model = LinearRegression()\n",
+        "model.fit(X_train_processed, y_train)\n",
+        "y_pred = model.predict(X_test_processed)\n",
+        "r2 = r2_score(y_test, y_pred)\n",
+        "print(f\"--- Model Evaluation ---\")\n",
+        "print(f\"R² Score: {r2:.4f}\\n\")\n",
+        "print(f\"--- Sample Predictions Preview ---\")\n",
+        "preview_df = pd.DataFrame({\n",
+        "    'Actual Price ($)': y_test.values,\n",
+        "    'Predicted Price ($)': np.round(y_pred, 2),\n",
+        "    'Residual ($)': np.round(y_test.values - y_pred, 2)\n",
+        "})\n",
+        "print(preview_df.head(10).to_string(index=False))"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 37,
+      "metadata": {
+        "id": "eFdCpIyrPvvJ",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "outputId": "5f642af2-bb48-4a69-ef29-92a9e692bae2"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "True Negatives (TN): 48 | False Positives (FP): 47\n",
+            "False Negatives (FN): 53 | True Positives (TP): 52\n",
+            "\n",
+            "--- Evaluation Metrics ---\n",
+            "Accuracy:  0.5000\n",
+            "Precision: 0.5253\n",
+            "Recall:    0.4952\n",
+            "F1 Score:  0.5098\n"
+          ]
+        }
+      ],
+      "source": [
+        "import pandas as pd\n",
+        "import numpy as np\n",
+        "from sklearn.model_selection import train_test_split\n",
+        "from sklearn.preprocessing import StandardScaler, OneHotEncoder\n",
+        "from sklearn.compose import ColumnTransformer\n",
+        "from sklearn.linear_model import LogisticRegression\n",
+        "from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, recall_score, f1_score\n",
+        "np.random.seed(42)\n",
+        "num_samples = 1000\n",
+        "data = {\n",
+        "    'year': np.random.randint(2010, 2021, size=num_samples),\n",
+        "    'mileage': np.random.randint(5000, 100000, size=num_samples),\n",
+        "    'tax': np.random.choice([20, 125, 145, 165, 205], size=num_samples),\n",
+        "    'mpg': np.random.uniform(30.0, 70.0, size=num_samples),\n",
+        "    'engineSize': np.random.choice([1.0, 1.2, 1.5, 2.0], size=num_samples),\n",
+        "    'transmission': np.random.choice(['Manual', 'Automatic', 'Semi-Auto'], size=num_samples),\n",
+        "    'fuelType': np.random.choice(['Petrol', 'Diesel', 'Hybrid'], size=num_samples),\n",
+        "    'price': np.random.randint(5000, 35000, size=num_samples)\n",
+        "}\n",
+        "df = pd.DataFrame(data)\n",
+        "median_price = df['price'].median()\n",
+        "df['is_high_price'] = (df['price'] > median_price).astype(int)\n",
+        "X = df.drop(columns=['price', 'is_high_price'])\n",
+        "y = df['is_high_price']\n",
+        "num_features = ['year', 'mileage', 'tax', 'mpg', 'engineSize']\n",
+        "cat_features = ['transmission', 'fuelType']\n",
+        "preprocessor = ColumnTransformer(\n",
+        "    transformers=[\n",
+        "        ('num', StandardScaler(), num_features),\n",
+        "        ('cat', OneHotEncoder(drop='first'), cat_features)\n",
+        "    ]\n",
+        ")\n",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\n",
+        "X_train_processed = preprocessor.fit_transform(X_train)\n",
+        "X_test_processed = preprocessor.transform(X_test)\n",
+        "model = LogisticRegression(max_iter=1000)\n",
+        "model.fit(X_train_processed, y_train)\n",
+        "y_pred = model.predict(X_test_processed)\n",
+        "cm = confusion_matrix(y_test, y_pred)\n",
+        "accuracy = accuracy_score(y_test, y_pred)\n",
+        "precision = precision_score(y_test, y_pred)\n",
+        "recall = recall_score(y_test, y_pred)\n",
+        "f1 = f1_score(y_test, y_pred)\n",
+        "print(f\"True Negatives (TN): {cm[0][0]} | False Positives (FP): {cm[0][1]}\")\n",
+        "print(f\"False Negatives (FN): {cm[1][0]} | True Positives (TP): {cm[1][1]}\")\n",
+        "print(\"\\n--- Evaluation Metrics ---\")\n",
+        "print(f\"Accuracy:  {accuracy:.4f}\")\n",
+        "print(f\"Precision: {precision:.4f}\")\n",
+        "print(f\"Recall:    {recall:.4f}\")\n",
+        "print(f\"F1 Score:  {f1:.4f}\")"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import numpy as np\n",
+        "from sklearn.model_selection import train_test_split\n",
+        "from sklearn.preprocessing import StandardScaler, OneHotEncoder\n",
+        "from sklearn.compose import ColumnTransformer\n",
+        "from sklearn.neighbors import KNeighborsClassifier\n",
+        "from sklearn.metrics import accuracy_score\n",
+        "df = pd.read_csv(filepath)\n",
+        "median_price = df['price'].median()\n",
+        "df['price_category'] = np.where(df['price'] >= median_price, 1, 0)\n",
+        "X = df.drop(columns=['price', 'price_category'])\n",
+        "y = df['price_category']\n",
+        "categorical_cols = X.select_dtypes(include=['object']).columns.tolist()\n",
+        "numeric_cols = X.select_dtypes(include=['int64', 'float64']).columns.tolist()\n",
+        "preprocessor = ColumnTransformer(\n",
+        "    transformers=[\n",
+        "        ('num', StandardScaler(), numeric_cols),\n",
+        "        ('cat', OneHotEncoder(handle_unknown='ignore'), categorical_cols)\n",
+        "    ]\n",
+        ")\n",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\n",
+        "X_train_acc = preprocessor.fit_transform(X_train)\n",
+        "X_test_acc = preprocessor.transform(X_test)\n",
+        "if hasattr(X_train_acc, \"toarray\"):\n",
+        "    X_train_acc = X_train_acc.toarray()\n",
+        "    X_test_acc = X_test_acc.toarray()\n",
+        "k_values = [3, 5, 7]\n",
+        "best_k = None\n",
+        "best_accuracy = 0\n",
+        "print(\"--- KNN Performance Comparison ---\")\n",
+        "for k in k_values:\n",
+        "    knn = KNeighborsClassifier(n_neighbors=k)\n",
+        "    knn.fit(X_train_acc, y_train)\n",
+        "    y_pred = knn.predict(X_test_acc)\n",
+        "    accuracy = accuracy_score(y_test, y_pred)\n",
+        "    print(f\"K = {k} -> Accuracy: {accuracy:.4f}\")\n",
+        "    if accuracy > best_accuracy:\n",
+        "        best_accuracy = accuracy\n",
+        "        best_k = k\n",
+        "print(f\"Optimal Hyperparameter: Best K is {best_k} with an accuracy of {best_accuracy:.4f}\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "y1NKlrv980Cb",
+        "outputId": "bf160377-76cd-4c0f-eaac-af649ce397ac"
+      },
+      "execution_count": 39,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "--- KNN Performance Comparison ---\n",
+            "K = 3 -> Accuracy: 0.9196\n",
+            "K = 5 -> Accuracy: 0.9182\n",
+            "K = 7 -> Accuracy: 0.9235\n",
+            "Optimal Hyperparameter: Best K is 7 with an accuracy of 0.9235\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import pandas as pd\n",
+        "from sklearn.model_selection import train_test_split\n",
+        "from sklearn.naive_bayes import GaussianNB\n",
+        "from sklearn.metrics import classification_report, confusion_matrix\n",
+        "from sklearn.preprocessing import LabelEncoder\n",
+        "import numpy as np\n",
+        "\n",
+        "# Assuming 'df' is the main dataframe loaded from 'ford_car_dataset - ford_car_dataset.csv'\n",
+        "# The original code used 'car_dataset' which was not defined, and columns not present in 'df'.\n",
+        "# We will use 'df' and select available relevant columns for a classification task.\n",
+        "\n",
+        "# Select numerical features for X and a categorical target for y\n",
+        "X = df[['year', 'mileage', 'tax', 'mpg', 'engineSize']]\n",
+        "\n",
+        "# For GaussianNB, the target y should be numerical. Encode 'fuelType' as it is categorical.\n",
+        "le = LabelEncoder()\n",
+        "y = le.fit_transform(df['fuelType'])\n",
+        "\n",
+        "# Split data\n",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\n",
+        "\n",
+        "# Initialize and train Gaussian Naive Bayes model\n",
+        "nb_model = GaussianNB()\n",
+        "nb_model.fit(X_train, y_train)\n",
+        "\n",
+        "# Make predictions\n",
+        "y_pred = nb_model.predict(X_test)\n",
+        "\n",
+        "# Evaluate the model\n",
+        "print(\"Confusion Matrix:\\n\", confusion_matrix(y_test, y_pred))\n",
+        "\n",
+        "# Get the unique labels actually present in y_test and y_pred for robust reporting\n",
+        "actual_labels_in_report = np.unique(np.concatenate((y_test, y_pred)))\n",
+        "# Map these numerical labels back to their original string names using the LabelEncoder\n",
+        "actual_target_names_for_report = le.inverse_transform(actual_labels_in_report)\n",
+        "\n",
+        "print(\"\\nClassification Report:\\n\", classification_report(y_test, y_pred, labels=actual_labels_in_report, target_names=actual_target_names_for_report))"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "YWjJEY_u-jb6",
+        "outputId": "649cd29c-7797-47e6-b3f3-a71e8908c9e2"
+      },
+      "execution_count": 45,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Confusion Matrix:\n",
+            " [[ 557    0    0  592]\n",
+            " [   1    0    0    0]\n",
+            " [   3    0    0    4]\n",
+            " [ 155    0    4 2278]]\n",
+            "\n",
+            "Classification Report:\n",
+            "               precision    recall  f1-score   support\n",
+            "\n",
+            "      Diesel       0.78      0.48      0.60      1149\n",
+            "    Electric       0.00      0.00      0.00         1\n",
+            "      Hybrid       0.00      0.00      0.00         7\n",
+            "      Petrol       0.79      0.93      0.86      2437\n",
+            "\n",
+            "    accuracy                           0.79      3594\n",
+            "   macro avg       0.39      0.35      0.36      3594\n",
+            "weighted avg       0.79      0.79      0.77      3594\n",
+            "\n"
+          ]
+        },
+        {
+          "output_type": "stream",
+          "name": "stderr",
+          "text": [
+            "/usr/local/lib/python3.12/dist-packages/sklearn/metrics/_classification.py:1565: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.\n",
+            "  _warn_prf(average, modifier, f\"{metric.capitalize()} is\", len(result))\n",
+            "/usr/local/lib/python3.12/dist-packages/sklearn/metrics/_classification.py:1565: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.\n",
+            "  _warn_prf(average, modifier, f\"{metric.capitalize()} is\", len(result))\n",
+            "/usr/local/lib/python3.12/dist-packages/sklearn/metrics/_classification.py:1565: UndefinedMetricWarning: Precision is ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.\n",
+            "  _warn_prf(average, modifier, f\"{metric.capitalize()} is\", len(result))\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import numpy as np\n",
+        "import pandas as pd\n",
+        "from sklearn.model_selection import train_test_split\n",
+        "from sklearn.preprocessing import StandardScaler, LabelEncoder\n",
+        "from sklearn.linear_model import LogisticRegression\n",
+        "from sklearn.neighbors import KNeighborsClassifier\n",
+        "from sklearn.naive_bayes import GaussianNB\n",
+        "from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score\n",
+        "median_price = df['price'].median()\n",
+        "df['is_expensive'] = (df['price'] > median_price).astype(int)\n",
+        "X = df.drop(columns=['price', 'is_expensive'])\n",
+        "y = df['is_expensive']\n",
+        "categorical_cols = X.select_dtypes(include=['object']).columns\n",
+        "for col in categorical_cols:\n",
+        "    le = LabelEncoder()\n",
+        "    X[col] = le.fit_transform(X[col])\n",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)\n",
+        "scaler = StandardScaler()\n",
+        "X_train_scaled = scaler.fit_transform(X_train)\n",
+        "X_test_scaled = scaler.transform(X_test)\n",
+        "models = {\n",
+        "    \"Logistic Regression\": LogisticRegression(random_state=42),\n",
+        "    \"KNN\": KNeighborsClassifier(n_neighbors=5),\n",
+        "    \"Naive Bayes\": GaussianNB()\n",
+        "}\n",
+        "results_list = []\n",
+        "\n",
+        "for name, model in models.items():\n",
+        "    model.fit(X_train_scaled, y_train)\n",
+        "    y_pred = model.predict(X_test_scaled)\n",
+        "\n",
+        "    # Calculate Metrics\n",
+        "    accuracy = accuracy_score(y_test, y_pred)\n",
+        "    precision = precision_score(y_test, y_pred)\n",
+        "    recall = recall_score(y_test, y_pred)\n",
+        "    f1 = f1_score(y_test, y_pred)\n",
+        "\n",
+        "    results_list.append({\n",
+        "        \"Algorithm\": name,\n",
+        "        \"Accuracy\": round(accuracy, 2),\n",
+        "        \"Precision\": round(precision, 2),\n",
+        "        \"Recall\": round(recall, 2),\n",
+        "        \"F1 Score\": round(f1, 2)\n",
+        "    })\n",
+        "results_df = pd.DataFrame(results_list)\n",
+        "print(\"\\n=== Model Comparison Table ===\")\n",
+        "print(results_df.to_markdown(index=False))\n"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "PIoHu1L-_jFB",
+        "outputId": "f8a7b0e6-1fcb-442f-9375-9679b17fc4b2"
+      },
+      "execution_count": 46,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "\n",
+            "=== Model Comparison Table ===\n",
+            "| Algorithm           |   Accuracy |   Precision |   Recall |   F1 Score |\n",
+            "|:--------------------|-----------:|------------:|---------:|-----------:|\n",
+            "| Logistic Regression |          1 |           1 |        1 |          1 |\n",
+            "| KNN                 |          1 |           1 |        1 |          1 |\n",
+            "| Naive Bayes         |          1 |           1 |        1 |          1 |\n"
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyM5P2z5vuAcS04iPxuMQGGH",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "display_name": "Python 3",
+      "name": "python3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "nbformat": 4,
+  "nbformat_minor": 0
+}
